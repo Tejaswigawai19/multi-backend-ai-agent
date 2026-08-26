@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Autonomous AI Agent — Configuration
+# All values here can be overridden by environment variables (uppercase,
+# underscore-separated, e.g. AGENT_MODEL, RETRY_MAX_ATTEMPTS).
+# ─────────────────────────────────────────────────────────────────────────────
+
+agent:
+  # "claude", "gpt", or "gemini" (free tier via Google AI Studio)
+  model: gemini
+  # Maximum number of LLM → tool call cycles before giving up
+  max_iterations: 20
+  # SQLite database file for run history
+  history_db: agent_history.db
+  # Log level: DEBUG | INFO | WARNING | ERROR
+  log_level: INFO
+
+llm:
+  claude:
+    model: claude-3-5-sonnet-20241022
+    max_tokens: 4096
+  gpt:
+    model: gpt-4o
+    max_tokens: 4096
+  gemini:
+    # Recommended stable flash model
+    model: gemini-flash-latest
+    gemini_model_fallbacks:
+      - gemini-flash-latest
+      - gemini-flash-lite-latest
+      - gemini-2.5-flash-lite
+    # Override with GEMINI_MODEL env var at runtime
+
+tools:
+  generate_employee_csv:
+    default_num_rows: 20
+    default_output_path: output/employees.csv
+
+  import_csv_to_excel:
+    default_xlsx_path: output/employees.xlsx
+    # "openpyxl" (portable) or "com" (Windows Excel desktop, falls back automatically)
+    backend: openpyxl
+
+  import_csv_to_google_sheets:
+    default_title: Employee Data
+    # Authentication method: "oauth" (default) or "service_account"
+    auth_method: oauth
+    # Path to OAuth client ID JSON and saved token
+    oauth_client_path: credentials/oauth_client.json
+    token_path: credentials/token.json
+    # Path to Google service account JSON key file (fallback)
+    credentials_path: credentials/service_account.json
+    # Required for service_account only: Google Drive folder ID to create the spreadsheet in.
+    # Override with GOOGLE_SHEETS_FOLDER_ID env var at runtime.
+    target_folder_id: null
+    # Optional: share the created sheet with this email address
+    share_with_email: null
+
+  export_data:
+    default_output_dir: output
+
+retry:
+  max_attempts: 3
+  # Exponential backoff: sleep = multiplier * 2^attempt seconds
+  wait_multiplier: 1.0
+  wait_min_seconds: 1
+  wait_max_seconds: 10

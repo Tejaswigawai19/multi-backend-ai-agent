@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Autonomous AI Agent — Python dependencies
+# Install: pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────────────────────
+
+# LLM backends
+python-dotenv>=1.0.0
+anthropic>=0.34.0
+openai>=1.40.0
+google-genai>=1.0.0      # Gemini Developer API (free tier at aistudio.google.com)
+
+# Spreadsheet / data formats
+openpyxl>=3.1.2
+odfpy>=1.4.1
+
+# Google APIs
+google-auth>=2.23.0
+google-auth-httplib2>=0.2.0
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.2.0
+
+# Retry / resilience
+tenacity>=8.2.3
+
+# UI / progress
+rich>=13.7.0
+
+# Config
+pyyaml>=6.0.1
+
+# Fake data generation
+faker>=21.0.0
+
+# MCP server
+mcp>=1.0.0
+
+# Testing
+pytest>=7.4.0
+pytest-mock>=3.12.0
+pytest-asyncio>=0.23.0
+
+# Optional: Windows COM automation (only on Windows with Excel installed)
+# pywin32>=306

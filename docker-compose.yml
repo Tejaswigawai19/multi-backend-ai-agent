@@ -1,0 +1,58 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Autonomous AI Agent — docker-compose.yml
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: autonomous-ai-agent:latest
+    container_name: ai_agent
+
+    # Mount volumes so generated files and credentials persist on the host
+    volumes:
+      - ./output:/app/output          # Generated CSV / XLSX / ODS files
+      - ./credentials:/app/credentials # service_account.json goes here
+
+    environment:
+      # ── LLM backend ────────────────────────────────────────────────────
+      - AGENT_MODEL=${AGENT_MODEL:-claude}
+
+      # ── API keys (set in .env or via environment) ──────────────────────
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+
+      # ── Tool configuration ─────────────────────────────────────────────
+      - EXCEL_BACKEND=${EXCEL_BACKEND:-openpyxl}
+      - GSHEETS_CREDENTIALS_PATH=/app/credentials/service_account.json
+
+      # ── Logging ────────────────────────────────────────────────────────
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+    # Default command — override on the command line:
+    # docker-compose run agent "Only generate the CSV."
+    command: ["Create a sample employee CSV and import it into Excel and Google Sheets."]
+
+  # ── MCP server (optional; comment out if not needed) ──────────────────────
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: autonomous-ai-agent:latest
+    container_name: ai_agent_mcp
+    volumes:
+      - ./output:/app/output
+      - ./credentials:/app/credentials
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GSHEETS_CREDENTIALS_PATH=/app/credentials/service_account.json
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    entrypoint: ["python", "mcp_server.py"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - mcp  # Only started with: docker-compose --profile mcp up
